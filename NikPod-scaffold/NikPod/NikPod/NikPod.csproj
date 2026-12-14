@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>NikPod</AssemblyName>
+    <RootNamespace>NikPod</RootNamespace>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- MVVM plumbing: [ObservableProperty], [RelayCommand] source generators -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+
+    <!-- Audio: waveform reading, playback, resampling for sync analysis -->
+    <PackageReference Include="NAudio" Version="2.2.1" />
+
+    <!-- Video probe + render orchestration (wraps ffmpeg/ffprobe binaries) -->
+    <PackageReference Include="FFMpegCore" Version="5.1.0" />
+
+    <!-- Local transcription (Whisper). Word-level timestamps, no cloud cost. -->
+    <PackageReference Include="Whisper.net" Version="1.7.3" />
+    <PackageReference Include="Whisper.net.Runtime" Version="1.7.3" />
+
+    <!-- JSON for the .nik project format -->
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+  </ItemGroup>
+
+</Project>

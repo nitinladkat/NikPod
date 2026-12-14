@@ -1,0 +1,9 @@
+# Visual Studio / .NET build output
+.vs/
+bin/
+obj/
+*.user
+*.suo
+
+# Old scaffold archive
+NikPod-scaffold.zip

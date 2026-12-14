@@ -1,0 +1,172 @@
+<Window x:Class="NikPod.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="NikPod" Width="1280" Height="860"
+        Background="{StaticResource Brush.Surface}"
+        FontFamily="Segoe UI">
+
+    <DockPanel>
+
+        <!-- ══ File menu ══════════════════════════════════════════════ -->
+        <Menu DockPanel.Dock="Top" Background="{StaticResource Brush.SurfaceSunken}"
+              Foreground="{StaticResource Brush.Text}">
+            <MenuItem Header="_File">
+                <MenuItem Header="_New"    Command="{Binding NewProjectCommand}"  InputGestureText="Ctrl+N"/>
+                <MenuItem Header="_Open…"  Command="{Binding OpenProjectCommand}" InputGestureText="Ctrl+O"/>
+                <MenuItem Header="_Recent" ItemsSource="{Binding RecentFiles}">
+                    <MenuItem.ItemContainerStyle>
+                        <Style TargetType="MenuItem">
+                            <Setter Property="Header" Value="{Binding}"/>
+                            <Setter Property="Command" Value="{Binding DataContext.OpenRecentCommand,
+                                RelativeSource={RelativeSource AncestorType=Menu}}"/>
+                            <Setter Property="CommandParameter" Value="{Binding}"/>
+                        </Style>
+                    </MenuItem.ItemContainerStyle>
+                </MenuItem>
+                <MenuItem Header="_Save"   Command="{Binding SaveProjectCommand}" InputGestureText="Ctrl+S"/>
+                <Separator/>
+                <MenuItem Header="_Close"  Command="{Binding CloseProjectCommand}"/>
+                <MenuItem Header="E_xit"   Command="{Binding ExitCommand}" InputGestureText="Alt+F4"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- ══ Vertical workflow: six sections, scroll to edit ════════ -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="28,20,28,40">
+            <StackPanel MaxWidth="1100">
+
+                <!-- 1 ─ Attendees -->
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionHeader}" Text="1 · Attendees"/>
+                        <TextBlock Style="{StaticResource SectionHint}"
+                                   Text="Add everyone in this episode and mark who hosts. The host is pinned to the right side of split-screen shots."/>
+                        <ItemsControl ItemsSource="{Binding Attendees}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <RadioButton Grid.Column="1" GroupName="HostPick" Content="Host"
+                                                     Margin="12,0" VerticalAlignment="Center"
+                                                     Foreground="{StaticResource Brush.Text}"
+                                                     IsChecked="{Binding IsHost}"/>
+                                        <Button Grid.Column="2" Content="Remove" Padding="10,2"
+                                                Command="{Binding DataContext.RemoveAttendeeCommand,
+                                                    RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="Add attendee" HorizontalAlignment="Left" Margin="0,10,0,0"
+                                Padding="14,4" Command="{Binding AddAttendeeCommand}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 2 ─ Raw footage -->
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionHeader}" Text="2 · Raw footage"/>
+                        <TextBlock Style="{StaticResource SectionHint}"
+                                   Text="Add camera files, tag who appears in each, and set the shot size. Select a clip to play it; the script highlights as it plays once transcription exists."/>
+                        <!-- FootageSectionView: DataGrid (file, attendee multi-select, ShotSize combo)
+                             + MediaElement player with transcript highlight -->
+                        <ContentControl Content="{Binding FootageSection}"/>
+                        <Button Content="Add footage…" HorizontalAlignment="Left" Margin="0,10,0,0"
+                                Padding="14,4" Command="{Binding AddFootageCommand}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 3 ─ Sync -->
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionHeader}" Text="3 · Sync footage"/>
+                        <TextBlock Style="{StaticResource SectionHint}"
+                                   Text="Aligns every clip by matching audio. Each bar is one clip laid on the master timeline; drag a bar to nudge its offset."/>
+                        <!-- SyncTimelineView: stacked horizontal bars, one per clip,
+                             X = offset, width = duration, waveform drawn inside -->
+                        <ContentControl Content="{Binding SyncSection}" MinHeight="120"/>
+                        <Button Content="Sync by audio" HorizontalAlignment="Left" Margin="0,10,0,0"
+                                Padding="14,4" Command="{Binding SyncByAudioCommand}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 4 ─ Transcribe + AI edit -->
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionHeader}" Text="4 · Transcript and edit"/>
+                        <TextBlock Style="{StaticResource SectionHint}"
+                                   Text="Transcribe, assign voices to attendees, let Claude score defining moments, compress to your target duration, and build the shot list. Everything Claude decides stays editable."/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Transcribe" Padding="14,4" Margin="0,0,8,0" Command="{Binding TranscribeCommand}"/>
+                            <Button Content="Score importance" Padding="14,4" Margin="0,0,8,0" Command="{Binding ScoreImportanceCommand}"/>
+                            <TextBox Width="70" Text="{Binding TargetMinutes}" VerticalContentAlignment="Center"/>
+                            <TextBlock Text="min" Margin="4,0,8,0" VerticalAlignment="Center" Foreground="{StaticResource Brush.TextDim}"/>
+                            <Button Content="Compress script" Padding="14,4" Margin="0,0,8,0" Command="{Binding CompressCommand}"/>
+                            <Button Content="Build shot list" Padding="14,4" Command="{Binding BuildShotListCommand}"/>
+                        </StackPanel>
+                        <TextBlock Margin="0,10,0,0" Foreground="{StaticResource Brush.Accent}"
+                                   FontWeight="SemiBold"
+                                   Text="{Binding IncludedDurationDisplay, StringFormat='Total duration: {0}'}"/>
+                        <!-- ScriptEditorView: virtualized list of ScriptLine rows.
+                             Excluded rows use Brush.Excluded; defining moments get a
+                             Brush.Defining edge marker; importance is an editable slider;
+                             click a row's include toggle to set UserOverride. -->
+                        <ContentControl Content="{Binding ScriptSection}" MinHeight="200" Margin="0,10,0,0"/>
+                        <!-- ShotListView + preview player with script highlight (4g) -->
+                        <ContentControl Content="{Binding ShotListSection}" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 5 ─ Color -->
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionHeader}" Text="5 · Color"/>
+                        <TextBlock Style="{StaticResource SectionHint}"
+                                   Text="Automatic correction evens out exposure and white balance across cameras; the grade sets the look. Both sliders control intensity."/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="170"/>
+                                <ColumnDefinition Width="300"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/><RowDefinition/><RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Auto correction" Foreground="{StaticResource Brush.Text}" VerticalAlignment="Center"/>
+                            <Slider Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding Project.Color.CorrectionIntensity}"/>
+                            <TextBlock Grid.Row="1" Text="Grade preset" Foreground="{StaticResource Brush.Text}" VerticalAlignment="Center"/>
+                            <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,6"
+                                      ItemsSource="{Binding GradePresets}"
+                                      SelectedItem="{Binding Project.Color.GradePreset}"/>
+                            <TextBlock Grid.Row="2" Text="Grade intensity" Foreground="{StaticResource Brush.Text}" VerticalAlignment="Center"/>
+                            <Slider Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding Project.Color.GradeIntensity}"/>
+                        </Grid>
+                        <Button Content="Preview corrected video" HorizontalAlignment="Left" Margin="0,10,0,0"
+                                Padding="14,4" Command="{Binding PreviewColorCommand}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 6 ─ Export -->
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionHeader}" Text="6 · Export"/>
+                        <TextBlock Style="{StaticResource SectionHint}"
+                                   Text="Renders the finished episode plus one video and audio track per raw file, trimmed to the synced timeline, for finishing in another editor if you want it."/>
+                        <CheckBox Content="Export individual tracks for each raw file"
+                                  Foreground="{StaticResource Brush.Text}"
+                                  IsChecked="{Binding Project.Export.ExportIndividualTracks}"/>
+                        <Button Content="Export…" HorizontalAlignment="Left" Margin="0,12,0,0"
+                                Padding="18,6" FontWeight="SemiBold"
+                                Background="{StaticResource Brush.Accent}"
+                                Command="{Binding ExportCommand}"/>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>
